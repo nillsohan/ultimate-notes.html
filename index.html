@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Notes App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-color);
+      overflow-x: hidden;
+    }
+
+    :root {
+      --bg-color: #0f0f0f;
+      --text-color: #fff;
+      --highlight-color: #0ff;
+    }
+
+    .bright-theme {
+      --bg-color: #ffffff;
+      --text-color: #000000;
+      --highlight-color: #ff00ff;
+    }
+
+    .page {
+      width: 100vw;
+      height: 100vh;
+      position: absolute;
+      top: 0;
+      left: 100vw;
+      transition: all 0.8s ease-in-out;
+      padding: 4% 10%;
+    }
+
+    .page.active {
+      left: 0;
+    }
+
+    .home {
+      background: linear-gradient(135deg, #2b1055, #7597de);
+    }
+
+    .notes-page {
+      background: linear-gradient(135deg, #1b1b1b, #3d3d3d);
+    }
+
+    h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      color: var(--highlight-color);
+      text-shadow: 0 0 10px var(--highlight-color);
+    }
+
+    button {
+      background: var(--highlight-color);
+      color: var(--bg-color);
+      padding: 15px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--highlight-color);
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      box-shadow: 0 0 30px var(--highlight-color);
+      transform: scale(1.05);
+    }
+
+    .input-box {
+      background: var(--bg-color);
+      color: var(--highlight-color);
+      border: 2px solid var(--highlight-color);
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+      min-height: 200px;
+      width: 100%;
+      max-width: 600px;
+      outline: none;
+      position: relative;
+      box-shadow: 0 0 15px var(--highlight-color);
+    }
+
+    .input-box img {
+      width: 30px;
+      position: absolute;
+      bottom: 15px;
+      right: 15px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 10px red);
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .input-box img:hover {
+      transform: scale(1.2) rotate(15deg);
+      filter: drop-shadow(0 0 25px #ff0000);
+    }
+
+    .theme-controls {
+      margin-top: 20px;
+    }
+
+    .theme-controls label,
+    .theme-controls input {
+      margin-right: 15px;
+      font-size: 16px;
+    }
+
+    .date-time {
+      margin-top: 20px;
+      font-size: 16px;
+      color: var(--highlight-color);
+    }
+  </style>
+</head>
+<body>
+  <div class="page home active" id="homePage">
+    <h1>NEON NOTES</h1>
+    <button onclick="goToNotes()">Create Notes</button>
+    <div class="theme-controls">
+      <label>
+        <input type="radio" name="theme" value="dark" checked onchange="changeTheme(this.value)" /> Dark Theme
+      </label>
+      <label>
+        <input type="radio" name="theme" value="bright" onchange="changeTheme(this.value)" /> Bright Theme
+      </label>
+      <br /><br />
+      <label>Pick Writing Color: <input type="color" id="colorPicker" value="#0fffff" onchange="updateTextColor(this.value)" /></label>
+    </div>
+    <div class="date-time" id="dateTimeDisplay"></div>
+  </div>
+
+  <div class="page notes-page" id="notesPage">
+    <h1>Write your notes here</h1>
+    <div contenteditable="true" class="input-box" id="noteBox">Start typing your note here...
+      <img src="https://static.vecteezy.com/system/resources/previews/030/343/284/non_2x/delete-icon-symbol-design-illustration-vector.jpg" alt="Delete" onclick="deleteNote()">
+    </div>
+    <br><br>
+    <button onclick="downloadNote()">Download Note</button>
+    <button onclick="goToHome()">Back</button>
+  </div>
+
+  <script>
+    function goToNotes() {
+      document.getElementById('homePage').classList.remove('active');
+      document.getElementById('notesPage').classList.add('active');
+    }
+
+    function goToHome() {
+      document.getElementById('notesPage').classList.remove('active');
+      document.getElementById('homePage').classList.add('active');
+    }
+
+    function changeTheme(value) {
+      if (value === 'bright') {
+        document.body.classList.add('bright-theme');
+      } else {
+        document.body.classList.remove('bright-theme');
+      }
+    }
+
+    function updateTextColor(color) {
+      document.getElementById('noteBox').style.color = color;
+    }
+
+    function deleteNote() {
+      document.getElementById('noteBox').innerText = '';
+    }
+
+    function downloadNote() {
+      const text = document.getElementById('noteBox').innerText;
+      const blob = new Blob([text], { type: 'text/plain' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'note.txt';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function updateDateTime() {
+      const now = new Date();
+      const formatted = now.toLocaleString();
+      document.getElementById('dateTimeDisplay').textContent = `Date & Time: ${formatted}`;
+    }
+
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+  </script>
+</body>
+</html>
